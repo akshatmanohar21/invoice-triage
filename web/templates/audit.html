@@ -1,0 +1,6 @@
+{{define "title"}}Audit trail{{end}}
+{{define "content"}}
+<h1>Audit trail</h1>
+<p class="muted">Every decision, newest first. Rows are never edited or deleted.</p>
+{{template "auditTable" .Rows}}
+{{end}}

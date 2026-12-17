@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{block "title" .}}Invoice triage{{end}}</title>
+<link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Invoice triage</a>
+  <nav>
+    <a href="/">Queue</a>
+    <a href="/invoices">Invoices</a>
+    <a href="/audit">Audit</a>
+  </nav>
+</header>
+<main>
+{{block "content" .}}{{end}}
+</main>
+</body>
+</html>
+
+{{/* shared by the detail and audit pages */}}
+{{define "auditTable"}}
+{{if .}}
+<div class="scroll">
+<table class="audit">
+  <thead>
+    <tr><th>When</th><th>Actor</th><th>Action</th><th>Reason</th><th>Entity</th><th>Note</th><th>Before</th><th>After</th></tr>
+  </thead>
+  <tbody>
+  {{range .}}
+    <tr>
+      <td class="nowrap">{{ts .CreatedAt}}</td>
+      <td>{{.Actor}}</td>
+      <td>{{.Action}}</td>
+      <td>{{if .ReasonCode}}{{reasonLabel .ReasonCode}}{{else}}–{{end}}</td>
+      <td>{{if .Link}}<a href="{{.Link}}">{{.Entity}}</a>{{else}}{{.Entity}}{{end}}</td>
+      <td>{{.Note}}</td>
+      <td>{{template "json" .Before}}</td>
+      <td>{{template "json" .After}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{else}}
+<p class="muted">Nothing recorded yet.</p>
+{{end}}
+{{end}}
+
+{{define "json"}}{{if .}}{{if gt (len .) 90}}<details><summary>{{printf "%.60s" .}}…</summary><pre>{{.}}</pre></details>{{else}}<code>{{.}}</code>{{end}}{{else}}–{{end}}{{end}}

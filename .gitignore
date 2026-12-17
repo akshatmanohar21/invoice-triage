@@ -1,0 +1,5 @@
+/server
+/seed
+*.exe
+.env
+.DS_Store

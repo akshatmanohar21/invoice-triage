@@ -1,0 +1,16 @@
+{
+  "event_type": "invoice.created",
+  "occurred_at": "2026-12-06T09:00:00Z",
+  "payload": {
+    "invoice_number": "INV-1002",
+    "supplier_code": "KAVERI",
+    "po_number": "PO-1042",
+    "invoice_date": "2026-12-06",
+    "tax_amount": 3420.00,
+    "subtotal": 19000.00,
+    "total": 22420.00,
+    "lines": [
+      { "line_no": 1, "po_line_no": 1, "qty": 500, "unit_price": 38.00 }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{{define "title"}}Blocked invoices{{end}}
+{{define "content"}}
+<h1>Blocked invoices</h1>
+<p class="summary">{{.Summary}}</p>
+
+<p class="chips">
+  <a class="chip{{if eq .Reason ""}} on{{end}}" href="/">All</a>
+  {{range .Chips}}<a class="chip{{if eq $.Reason .Code}} on{{end}}" href="/?reason={{.Code}}">{{.Label}}</a>{{end}}
+</p>
+
+{{if .Rows}}
+<table class="stack">
+  <thead>
+    <tr><th>Invoice</th><th>Supplier</th><th>PO</th><th>Reason</th><th class="num">Total</th><th class="num">Days open</th></tr>
+  </thead>
+  <tbody>
+  {{range .Rows}}
+    <tr>
+      <td data-label="Invoice"><a href="/exceptions/{{.InvoiceID}}">{{.InvoiceNumber}}</a></td>
+      <td data-label="Supplier">{{.Supplier}}</td>
+      <td data-label="PO">{{.PONumber}}</td>
+      <td data-label="Reason"><span class="reason">{{reasonLabel .ReasonCode}}</span></td>
+      <td data-label="Total" class="num">{{rupees .Total}}</td>
+      <td data-label="Days open" class="num">{{.DaysOpen}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+{{else}}
+<p class="muted">No blocked invoices{{if .Reason}} with this reason{{end}}.</p>
+{{end}}
+{{end}}

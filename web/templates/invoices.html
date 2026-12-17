@@ -1,0 +1,26 @@
+{{define "title"}}All invoices{{end}}
+{{define "content"}}
+<h1>All invoices</h1>
+<div class="scroll">
+<table>
+  <thead>
+    <tr><th>Invoice</th><th>Supplier</th><th>PO</th><th>Invoice date</th><th>Due</th><th class="num">Total</th><th>Status</th><th class="num">Approved</th><th class="num">Disputed</th></tr>
+  </thead>
+  <tbody>
+  {{range .Rows}}
+    <tr>
+      <td>{{if .HasException}}<a href="/exceptions/{{.ID}}">{{.Number}}</a>{{else}}{{.Number}}{{end}}</td>
+      <td>{{.Supplier}}</td>
+      <td>{{.PONumber}}</td>
+      <td>{{date .InvoiceDate}}</td>
+      <td>{{date .DueDate}}</td>
+      <td class="num">{{rupees .Total}}</td>
+      <td>{{.Status}}</td>
+      <td class="num">{{if .Approved}}{{rupees .Approved}}{{else}}–{{end}}</td>
+      <td class="num">{{if .Disputed}}{{rupees .Disputed}}{{else}}–{{end}}</td>
+    </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{end}}

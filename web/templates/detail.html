@@ -1,0 +1,92 @@
+{{define "title"}}{{.Invoice.Number}} · {{reasonLabel .Exception.ReasonCode}}{{end}}
+{{define "content"}}
+<p class="crumb"><a href="/">← Queue</a></p>
+
+<section class="meta">
+  <h1>{{.Invoice.Number}}</h1>
+  <dl>
+    <div><dt>Supplier</dt><dd>{{.Invoice.Supplier}}</dd></div>
+    <div><dt>PO</dt><dd>{{.Invoice.PONumber}}</dd></div>
+    <div><dt>Invoice date</dt><dd>{{date .Invoice.InvoiceDate}}</dd></div>
+    <div><dt>Due date</dt><dd>{{date .Invoice.DueDate}}</dd></div>
+    <div><dt>Total</dt><dd>{{rupees .Invoice.Total}}</dd></div>
+    <div><dt>Status</dt><dd>{{.Invoice.Status}}</dd></div>
+    {{if .Invoice.Approved}}<div><dt>Approved</dt><dd>{{rupees .Invoice.Approved}}</dd></div>{{end}}
+    {{if .Invoice.Disputed}}<div><dt>Disputed</dt><dd>{{rupees .Invoice.Disputed}}</dd></div>{{end}}
+  </dl>
+</section>
+
+<section>
+  <p class="reason-label"><span class="reason">{{reasonLabel .Exception.ReasonCode}}</span>{{if ne .Exception.Status "open"}} <span class="muted">· resolved</span>{{end}}</p>
+  <p class="headline">{{.Exception.Headline}}</p>
+</section>
+
+<section>
+  <h2>Evidence</h2>
+  <div class="scroll">
+  <table>
+    <thead>
+      <tr><th>Line</th><th class="num">Ordered</th><th class="num">Received</th><th class="num">Invoiced</th><th class="num">PO price</th><th class="num">Invoice price</th><th class="num">Variance</th></tr>
+    </thead>
+    <tbody>
+    {{range .Lines}}
+      <tr>
+        <td>{{.Description}}</td>
+        <td class="num">{{qty .Ordered}}</td>
+        <td class="num">{{qty .Received}}</td>
+        <td class="num">{{qty .Invoiced}}</td>
+        <td class="num">{{rupees .POPrice}}</td>
+        <td class="num">{{rupees .InvoicePrice}}</td>
+        <td class="num">{{if .Variance.IsZero}}–{{else}}{{rupees .Variance}}{{end}}</td>
+      </tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Goods receipts on {{.Invoice.PONumber}}</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>GRN</th><th>Delivery note</th><th>Date</th><th class="num">Quantity</th><th>Status</th></tr></thead>
+    <tbody>
+    {{range .GRNs}}
+      <tr><td>{{.Number}}</td><td>{{.DeliveryNote}}</td><td>{{date .Date}}</td><td class="num">{{qty .Qty}}</td><td>{{.Status}}</td></tr>
+    {{else}}
+      <tr><td colspan="5" class="muted">No goods receipts.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  </div>
+
+  {{if .Backorders}}
+  <h3>Backorders</h3>
+  <div class="scroll">
+  <table>
+    <thead><tr><th class="num">Quantity open</th><th>Note</th></tr></thead>
+    <tbody>{{range .Backorders}}<tr><td class="num">{{qty .Qty}}</td><td>{{.Note}}</td></tr>{{end}}</tbody>
+  </table>
+  </div>
+  {{end}}
+</section>
+
+{{if .Action}}
+<section class="action">
+  <form method="post" action="/exceptions/{{.Invoice.ID}}/action">
+    <input type="hidden" name="expected_reason_code" value="{{.Exception.ReasonCode}}">
+    <button type="submit" class="primary">{{.Action.Label}}</button>
+  </form>
+  <p class="muted">{{.Action.Consequence}}</p>
+</section>
+{{else}}
+<section class="action">
+  <p class="muted">Resolved by {{.Exception.ResolvedBy}} on {{ts .Exception.ResolvedAt}}. No action is open.</p>
+</section>
+{{end}}
+
+<section>
+  <h2>Audit trail</h2>
+  {{template "auditTable" .Audit}}
+</section>
+
+<p class="footer-line">Everything needed to decide is on this screen.</p>
+{{end}}
